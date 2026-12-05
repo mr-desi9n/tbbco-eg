@@ -416,16 +416,17 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Fullscreen Product Image Lightbox (<dialog closedby="any"> + fallback)
+     7. Fullscreen Product/Project Image Lightbox (<dialog closedby="any"> + delegation)
      ------------------------------------------------------------------------ */
-  const lightboxTriggers = document.querySelectorAll('[data-lightbox-src]');
-  if (lightboxTriggers.length) {
-    const lightbox = document.createElement('dialog');
-    lightbox.id = 'image-lightbox';
-    lightbox.className = 'lightbox-dialog';
-    lightbox.setAttribute('closedby', 'any');
-    lightbox.setAttribute('aria-labelledby', 'lightbox-caption');
-    lightbox.innerHTML = `
+  let lightboxDialog = document.getElementById('image-lightbox');
+  const ensureLightbox = () => {
+    if (lightboxDialog) return lightboxDialog;
+    lightboxDialog = document.createElement('dialog');
+    lightboxDialog.id = 'image-lightbox';
+    lightboxDialog.className = 'lightbox-dialog';
+    lightboxDialog.setAttribute('closedby', 'any');
+    lightboxDialog.setAttribute('aria-labelledby', 'lightbox-caption');
+    lightboxDialog.innerHTML = `
       <div class="lightbox-dialog__frame">
         <img class="lightbox-dialog__img" src="" alt="">
         <div class="lightbox-dialog__bar">
@@ -436,25 +437,10 @@
         </div>
       </div>
     `;
-    document.body.append(lightbox);
+    document.body.append(lightboxDialog);
 
-    const lbImg = lightbox.querySelector('.lightbox-dialog__img');
-    const lbCaption = lightbox.querySelector('#lightbox-caption');
-
-    lightboxTriggers.forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const src = trigger.dataset.lightboxSrc;
-        const alt = trigger.dataset.lightboxAlt || 'Product image';
-        if (!src || !lbImg || !lbCaption) return;
-        lbImg.src = src;
-        lbImg.alt = alt;
-        lbCaption.textContent = alt;
-        lightbox.showModal();
-      });
-    });
-
-    lightbox.addEventListener('close', () => {
-      lightbox.returnValue = '';
+    lightboxDialog.addEventListener('close', () => {
+      lightboxDialog.returnValue = '';
     });
 
     if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -463,16 +449,33 @@
         return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
       };
       let pressedOutside = false;
-      lightbox.addEventListener('pointerdown', (e) => {
-        pressedOutside = outside(e, lightbox);
+      lightboxDialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = outside(e, lightboxDialog);
       });
-      lightbox.addEventListener('pointerup', (e) => {
-        if (pressedOutside && outside(e, lightbox)) {
-          lightbox.close();
+      lightboxDialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e, lightboxDialog)) {
+          lightboxDialog.close();
         }
       });
     }
-  }
+    return lightboxDialog;
+  };
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest?.('[data-lightbox-src]');
+    if (!trigger) return;
+    const src = trigger.dataset.lightboxSrc;
+    const alt = trigger.dataset.lightboxAlt || 'Image preview';
+    if (!src) return;
+    const dlg = ensureLightbox();
+    const lbImg = dlg.querySelector('.lightbox-dialog__img');
+    const lbCaption = dlg.querySelector('#lightbox-caption');
+    if (!lbImg || !lbCaption) return;
+    lbImg.src = src;
+    lbImg.alt = alt;
+    lbCaption.textContent = alt;
+    dlg.showModal();
+  });
 
   /* ------------------------------------------------------------------------
      8. Scroll-Driven Services Card Stacking Fallback (Non-view()-timeline browsers)
@@ -500,125 +503,161 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Homepage Products Horizontal Scroll Carousel
+     9. Homepage Products Horizontal Scroll Carousel (Exposed for CMS Re-init)
      ------------------------------------------------------------------------ */
-  document.querySelectorAll('[data-carousel]').forEach((carousel) => {
-    const track = carousel.querySelector('.products-carousel__track');
-    const prevBtn = carousel.querySelector('[data-direction="previous"]');
-    const nextBtn = carousel.querySelector('[data-direction="next"]');
-    const markersNav = carousel.querySelector('.products-carousel__markers');
-    const statusEl = carousel.querySelector('[role="status"]');
-    if (!track || !prevBtn || !nextBtn || !markersNav) return;
+  const initCarousels = () => {
+    document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+      const track = carousel.querySelector('.products-carousel__track');
+      const prevBtn = carousel.querySelector('[data-direction="previous"]');
+      const nextBtn = carousel.querySelector('[data-direction="next"]');
+      const markersNav = carousel.querySelector('.products-carousel__markers');
+      const statusEl = carousel.querySelector('[role="status"]');
+      if (!track || !prevBtn || !nextBtn || !markersNav) return;
 
-    const slides = [...track.children];
-    if (!slides.length) return;
-
-    let currentIdx = 0;
-    let settledIdx = 0;
-    let pendingTarget = null;
-    let rafId = null;
-    let scrollFallbackTimer = null;
-
-    // Build marker dots from data-marker-name
-    const markers = slides.map((slide, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'products-carousel__marker';
-      btn.setAttribute('aria-label', slide.dataset.markerName || `Go to slide ${idx + 1}`);
-      if (idx === 0) btn.setAttribute('aria-current', 'true');
-      btn.addEventListener('click', () => goToSlide(idx));
-      markersNav.append(btn);
-      return btn;
-    });
-
-    const getNearestSlideIndex = () => {
-      const trackLeft = track.scrollLeft;
-      let bestIdx = 0;
-      let bestDist = Infinity;
-      slides.forEach((slide, idx) => {
-        const dist = Math.abs(slide.offsetLeft - trackLeft);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = idx;
-        }
-      });
-      return bestIdx;
-    };
-
-    const setActiveMarker = (idx) => {
-      if (idx === currentIdx && markers[idx]?.getAttribute('aria-current') === 'true') return;
-      currentIdx = idx;
-      markers.forEach((m, i) => {
-        if (i === idx) m.setAttribute('aria-current', 'true');
-        else m.removeAttribute('aria-current');
-      });
-    };
-
-    const syncButtons = () => {
-      const atStart = track.scrollLeft <= 4;
-      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-      const prevHadFocus = document.activeElement === prevBtn;
-      const nextHadFocus = document.activeElement === nextBtn;
-
-      prevBtn.disabled = atStart;
-      nextBtn.disabled = atEnd;
-
-      if (atStart && prevHadFocus && !nextBtn.disabled) nextBtn.focus();
-      if (atEnd && nextHadFocus && !prevBtn.disabled) prevBtn.focus();
-    };
-
-    const goToSlide = (idx) => {
-      const clamped = Math.max(0, Math.min(slides.length - 1, idx));
-      pendingTarget = clamped;
-      setActiveMarker(clamped);
-      const targetLeft = slides[clamped].offsetLeft;
-      track.scrollBy({ left: targetLeft - track.scrollLeft });
-    };
-
-    prevBtn.addEventListener('click', () => {
-      const base = pendingTarget !== null ? pendingTarget : getNearestSlideIndex();
-      goToSlide(base - 1);
-    });
-
-    nextBtn.addEventListener('click', () => {
-      const base = pendingTarget !== null ? pendingTarget : getNearestSlideIndex();
-      goToSlide(base + 1);
-    });
-
-    const onSettle = () => {
-      const idx = getNearestSlideIndex();
-      pendingTarget = null;
-      setActiveMarker(idx);
-      syncButtons();
-      if (idx !== settledIdx) {
-        settledIdx = idx;
-        if (statusEl) {
-          statusEl.textContent = `Slide ${idx + 1} of ${slides.length}`;
-        }
-      }
-    };
-
-    track.addEventListener('scroll', () => {
-      if (pendingTarget === null && rafId === null) {
-        rafId = requestAnimationFrame(() => {
-          rafId = null;
-          setActiveMarker(getNearestSlideIndex());
-          syncButtons();
+      const slides = [...track.children];
+      if (!slides.length) return;
+      if (carousel.dataset.carouselBound === 'true') {
+        markersNav.replaceChildren();
+        slides.forEach((slide, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'products-carousel__marker';
+          btn.dataset.slideIdx = String(idx);
+          btn.setAttribute('aria-label', slide.dataset.markerName || `Go to slide ${idx + 1}`);
+          if (idx === 0) btn.setAttribute('aria-current', 'true');
+          markersNav.append(btn);
         });
+        track.scrollTo({ left: 0 });
+        prevBtn.disabled = true;
+        nextBtn.disabled = slides.length <= 1;
+        return;
       }
-      if (!('onscrollend' in window)) {
-        clearTimeout(scrollFallbackTimer);
-        scrollFallbackTimer = setTimeout(onSettle, 120);
+      carousel.dataset.carouselBound = 'true';
+
+      let currentIdx = 0;
+      let settledIdx = 0;
+      let pendingTarget = null;
+      let rafId = null;
+      let scrollFallbackTimer = null;
+
+      const rebuildMarkers = () => {
+        const currentSlides = [...track.children];
+        markersNav.replaceChildren();
+        return currentSlides.map((slide, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'products-carousel__marker';
+          btn.dataset.slideIdx = String(idx);
+          btn.setAttribute('aria-label', slide.dataset.markerName || `Go to slide ${idx + 1}`);
+          if (idx === currentIdx) btn.setAttribute('aria-current', 'true');
+          markersNav.append(btn);
+          return btn;
+        });
+      };
+
+      markersNav.addEventListener('click', (e) => {
+        const btn = e.target.closest?.('.products-carousel__marker');
+        if (!btn || btn.dataset.slideIdx === undefined) return;
+        goToSlide(Number(btn.dataset.slideIdx));
+      });
+
+      let markers = rebuildMarkers();
+
+      const getNearestSlideIndex = () => {
+        const currentSlides = [...track.children];
+        const trackLeft = track.scrollLeft;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        currentSlides.forEach((slide, idx) => {
+          const dist = Math.abs(slide.offsetLeft - trackLeft);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = idx;
+          }
+        });
+        return bestIdx;
+      };
+
+      const setActiveMarker = (idx) => {
+        markers = [...markersNav.children];
+        if (idx === currentIdx && markers[idx]?.getAttribute('aria-current') === 'true') return;
+        currentIdx = idx;
+        markers.forEach((m, i) => {
+          if (i === idx) m.setAttribute('aria-current', 'true');
+          else m.removeAttribute('aria-current');
+        });
+      };
+
+      const syncButtons = () => {
+        const atStart = track.scrollLeft <= 4;
+        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        const prevHadFocus = document.activeElement === prevBtn;
+        const nextHadFocus = document.activeElement === nextBtn;
+
+        prevBtn.disabled = atStart;
+        nextBtn.disabled = atEnd;
+
+        if (atStart && prevHadFocus && !nextBtn.disabled) nextBtn.focus();
+        if (atEnd && nextHadFocus && !prevBtn.disabled) prevBtn.focus();
+      };
+
+      const goToSlide = (idx) => {
+        const currentSlides = [...track.children];
+        const clamped = Math.max(0, Math.min(currentSlides.length - 1, idx));
+        pendingTarget = clamped;
+        setActiveMarker(clamped);
+        const targetLeft = currentSlides[clamped].offsetLeft;
+        track.scrollBy({ left: targetLeft - track.scrollLeft });
+      };
+
+      prevBtn.addEventListener('click', () => {
+        const base = pendingTarget !== null ? pendingTarget : getNearestSlideIndex();
+        goToSlide(base - 1);
+      });
+
+      nextBtn.addEventListener('click', () => {
+        const base = pendingTarget !== null ? pendingTarget : getNearestSlideIndex();
+        goToSlide(base + 1);
+      });
+
+      const onSettle = () => {
+        const currentSlides = [...track.children];
+        const idx = getNearestSlideIndex();
+        pendingTarget = null;
+        setActiveMarker(idx);
+        syncButtons();
+        if (idx !== settledIdx) {
+          settledIdx = idx;
+          if (statusEl) {
+            statusEl.textContent = `Slide ${idx + 1} of ${currentSlides.length}`;
+          }
+        }
+      };
+
+      track.addEventListener('scroll', () => {
+        if (pendingTarget === null && rafId === null) {
+          rafId = requestAnimationFrame(() => {
+            rafId = null;
+            setActiveMarker(getNearestSlideIndex());
+            syncButtons();
+          });
+        }
+        if (!('onscrollend' in window)) {
+          clearTimeout(scrollFallbackTimer);
+          scrollFallbackTimer = setTimeout(onSettle, 120);
+        }
+      });
+
+      if ('onscrollend' in window) {
+        track.addEventListener('scrollend', onSettle);
       }
+
+      window.addEventListener('resize', syncButtons);
+      syncButtons();
     });
-
-    if ('onscrollend' in window) {
-      track.addEventListener('scrollend', onSettle);
-    }
-
-    window.addEventListener('resize', syncButtons);
-    syncButtons();
-  });
+  };
+  initCarousels();
+  window.TabbcoCarouselRefresh = initCarousels;
 
   /* ------------------------------------------------------------------------
      10. Hero Background Video Pause / Play & Reduced Motion Respect

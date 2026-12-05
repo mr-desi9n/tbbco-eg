@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
-<body>
+<body data-cms-root="">
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
   <div class="utility-bar">
@@ -299,7 +299,7 @@
             </button>
           </div>
 
-          <div class="products-carousel__track" tabindex="0" role="group" aria-label="Product categories">
+          <div class="products-carousel__track" data-cms-home-categories tabindex="0" role="group" aria-label="Product categories">
             <article class="card" role="group" aria-roledescription="slide" aria-label="1 of 5" data-marker-name="Go to HVAC Valves &amp; Accessories">
               <div class="card__media card__media--contain">
                 
@@ -384,11 +384,11 @@
           <div class="stat-item__label">Leadership MEP Mega-Project Experience</div>
         </div>
         <div class="reveal">
-          <div class="stat-item__value">64+</div>
+          <div class="stat-item__value" data-cms-stat-products>64+</div>
           <div class="stat-item__label">Valves, Drains &amp; MEP Specialties</div>
         </div>
         <div class="reveal">
-          <div class="stat-item__value">9+</div>
+          <div class="stat-item__value" data-cms-stat-projects>9+</div>
           <div class="stat-item__label">Landmark New Capital &amp; Cairo Projects</div>
         </div>
       </div>
@@ -405,7 +405,7 @@
           <a href="projects.html" class="btn btn--dark">Explore All Projects</a>
         </div>
 
-        <div class="grid-3">
+        <div class="grid-3" data-cms-home-projects>
           <article class="card reveal">
             <div class="card__media">
               <img src="assets/images/projects/17.webp" alt="Ministries Avenue Project – New Capital, Egypt" loading="lazy" width="800" height="500">
@@ -552,6 +552,7 @@
             <li><a href="projects.html">Projects &amp; Partners</a></li>
             <li><a href="about.html">About Us</a></li>
             <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="admin/index.html">Admin CMS</a></li>
           </ul>
         </div>
         <div>
@@ -600,5 +601,6 @@
   </div>
 
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/cms-render.js" defer></script>
 </body>
 </html>

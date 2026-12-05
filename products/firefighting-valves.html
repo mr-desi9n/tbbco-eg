@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/styles.css">
 </head>
-<body>
+<body data-cms-root="../">
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
   <div class="utility-bar">
@@ -124,11 +124,11 @@
       <div class="container">
         <div class="section-header" style="max-width:none;">
           <span class="section-kicker">Category 02 • UL &amp; FM Approved</span>
-          <h2 class="section-title">Firefighting Valves &amp; Accessories (12)</h2>
+          <h2 class="section-title" data-cms-category-count>Firefighting Valves &amp; Accessories (12)</h2>
           <p class="section-lead">Click any product image to view it fullscreen, or open Details for product specifications.</p>
         </div>
 
-        <div class="grid-3">
+        <div class="grid-3" data-cms-category-grid="firefighting-valves">
           <article class="card reveal">
             <div class="card__media card__media--contain">
               
@@ -329,6 +329,7 @@
             <li><a href="../projects.html">Projects &amp; Partners</a></li>
             <li><a href="../about.html">About Us</a></li>
             <li><a href="../contact.html">Contact Us</a></li>
+            <li><a href="../admin/index.html">Admin CMS</a></li>
           </ul>
         </div>
         <div>
@@ -377,5 +378,6 @@
   </div>
 
   <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/js/cms-render.js" defer></script>
 </body>
 </html>

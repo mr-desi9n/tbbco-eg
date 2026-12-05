@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TABBCO CMS Admin | Products &amp; Projects Manager</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="../assets/images/tabbco-01.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to CMS workspace</a>
+
+  <header class="cms-header">
+    <div class="cms-header__brand">
+      <a href="../index.html" class="cms-logo-link" title="View Live Website">
+        <img src="../assets/images/tabbco-02.png" alt="TABBCO Logo" width="140" height="36">
+      </a>
+      <div>
+        <div class="cms-brand-title">Content Management System</div>
+        <div id="cms-mode-badge" class="cms-mode-badge">Checking environment...</div>
+      </div>
+    </div>
+
+    <div class="cms-header__actions">
+      <a href="../index.html" class="cms-btn cms-btn--ghost" target="_blank" rel="noopener noreferrer">Preview Site ↗</a>
+      <button type="button" id="btn-open-github-settings" class="cms-btn cms-btn--ghost">GitHub Settings</button>
+      <button type="button" id="btn-save-folder" class="cms-btn cms-btn--ghost">Save to PC Folder</button>
+      <button type="button" id="btn-download-json" class="cms-btn cms-btn--ghost">Download JSON</button>
+      <button type="button" id="btn-publish-primary" class="cms-btn cms-btn--primary">Publish Changes</button>
+    </div>
+  </header>
+
+  <div class="cms-shell">
+    <aside class="cms-sidebar">
+      <nav aria-label="CMS Sections">
+        <ul class="cms-nav-list">
+          <li>
+            <button type="button" class="cms-nav-btn is-active" data-tab="products" aria-current="page">
+              <span>Products Catalog</span>
+              <span id="nav-count-products" class="cms-pill">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="cms-nav-btn" data-tab="projects">
+              <span>Projects Portfolio</span>
+              <span id="nav-count-projects" class="cms-pill">0</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="cms-sidebar__card">
+        <h2>Pending Uploads &amp; Edits</h2>
+        <p id="cms-dirty-summary" class="cms-muted">All changes synced with repository JSON.</p>
+        <ul id="cms-queued-assets" class="cms-queue-list"></ul>
+      </div>
+
+      <div class="cms-sidebar__card">
+        <h2>How Saving Works</h2>
+        <p class="cms-muted"><strong>Local Launcher:</strong> Run <code>start-cms-local.bat</code> and click <strong>Publish Changes</strong> to save files straight to disk.</p>
+        <p class="cms-muted"><strong>Direct GitHub:</strong> Add a GitHub Token in <strong>GitHub Settings</strong> to commit products, projects, and uploaded images straight to <code>mr-desi9n/tbbco-eg</code>.</p>
+      </div>
+    </aside>
+
+    <main id="main-content" tabindex="-1" class="cms-main">
+      <!-- Products Panel -->
+      <section id="panel-products" aria-labelledby="heading-products">
+        <div class="cms-panel-head">
+          <div>
+            <h1 id="heading-products">Products Catalog Manager</h1>
+            <p class="cms-muted">Add, edit, reorder, or remove products across all 5 TABBCO &amp; STRACAU categories.</p>
+          </div>
+          <button type="button" id="btn-add-product" class="cms-btn cms-btn--primary">+ Add New Product</button>
+        </div>
+
+        <search class="cms-toolbar">
+          <div class="cms-field cms-field--inline">
+            <label for="filter-product-cat">Category</label>
+            <select id="filter-product-cat" name="category">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div class="cms-field cms-field--inline cms-field--grow">
+            <label for="filter-product-search">Search products</label>
+            <input type="search" id="filter-product-search" name="q" placeholder="Filter by name, slug, or tag..." autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+        </search>
+
+        <div class="cms-table-wrap">
+          <table class="cms-table">
+            <caption class="visually-hidden">TABBCO Products Catalog Items</caption>
+            <thead>
+              <tr>
+                <th scope="col">Preview</th>
+                <th scope="col">Product Name</th>
+                <th scope="col">Category</th>
+                <th scope="col">Tag / Brand</th>
+                <th scope="col">Specs</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-products"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Projects Panel -->
+      <section id="panel-projects" aria-labelledby="heading-projects" hidden>
+        <div class="cms-panel-head">
+          <div>
+            <h1 id="heading-projects">Projects Portfolio Manager</h1>
+            <p class="cms-muted">Manage mega projects, homepage featured selection, hero photos, and site gallery images.</p>
+          </div>
+          <button type="button" id="btn-add-project" class="cms-btn cms-btn--primary">+ Add New Project</button>
+        </div>
+
+        <search class="cms-toolbar">
+          <div class="cms-field cms-field--inline cms-field--grow">
+            <label for="filter-project-search">Search projects</label>
+            <input type="search" id="filter-project-search" name="pq" placeholder="Filter by title, location, or scope..." autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+        </search>
+
+        <div class="cms-table-wrap">
+          <table class="cms-table">
+            <caption class="visually-hidden">TABBCO Reference Projects</caption>
+            <thead>
+              <tr>
+                <th scope="col">Photo</th>
+                <th scope="col">Project Title &amp; Location</th>
+                <th scope="col">Division / Tag</th>
+                <th scope="col">Featured</th>
+                <th scope="col">Gallery</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-projects"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product Add/Edit Modal -->
+  <dialog id="product-dialog" class="cms-dialog" closedby="none" aria-labelledby="product-dialog-title">
+    <form id="product-form" class="cms-dialog__form" novalidate>
+      <div class="cms-dialog__head">
+        <h1 id="product-dialog-title">Add Product</h1>
+        <button type="button" class="cms-close-btn" data-close-dialog="product-dialog" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="cms-dialog__body">
+        <div class="cms-grid-2">
+          <div class="cms-field">
+            <label for="prod-cat">Category <span aria-hidden="true">*</span></label>
+            <select id="prod-cat" name="catSlug" required></select>
+          </div>
+          <div class="cms-field">
+            <label for="prod-tag">Tag / Approval Badge <span aria-hidden="true">*</span></label>
+            <input type="text" id="prod-tag" name="tag" required placeholder="e.g. STRACAU HVAC, UL & FM Approved, TBO">
+          </div>
+        </div>
+
+        <div class="cms-grid-2">
+          <div class="cms-field">
+            <label for="prod-name">Product Name <span aria-hidden="true">*</span></label>
+            <input type="text" id="prod-name" name="name" required minlength="2" placeholder="e.g. Stainless Steel Floor Drain" autofocus>
+          </div>
+          <div class="cms-field">
+            <label for="prod-slug">URL Slug <span aria-hidden="true">*</span></label>
+            <input type="text" id="prod-slug" name="slug" required pattern="[a-z0-9\-]+" autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="cms-field">
+          <label for="prod-desc">Technical Overview / Description</label>
+          <textarea id="prod-desc" name="description" rows="3"></textarea>
+        </div>
+
+        <div class="cms-field">
+          <label for="prod-img-path">Product Image Path or Upload New Photo</label>
+          <div class="cms-upload-row">
+            <img id="prod-img-preview" class="cms-thumb-lg" src="../assets/images/tabbco-01.png" alt="Product preview">
+            <div class="cms-upload-controls">
+              <input type="text" id="prod-img-path" name="img" placeholder="Filename (e.g. STRACAU_-60.jpg) or assets/images/..." autocorrect="off" autocapitalize="none" spellcheck="false" required>
+              <label class="cms-btn cms-btn--ghost cms-file-btn" for="prod-img-file">Upload Image File...</label>
+              <input type="file" id="prod-img-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+            </div>
+          </div>
+        </div>
+
+        <div class="cms-specs-block">
+          <div class="cms-specs-head">
+            <h2>Technical Specifications Rows</h2>
+            <button type="button" id="btn-add-spec-row" class="cms-btn cms-btn--ghost cms-btn--sm">+ Add Spec Row</button>
+          </div>
+          <div id="prod-specs-list" class="cms-specs-list"></div>
+        </div>
+      </div>
+
+      <div class="cms-dialog__foot">
+        <button type="button" class="cms-btn cms-btn--ghost" data-close-dialog="product-dialog">Cancel</button>
+        <button type="submit" class="cms-btn cms-btn--primary">Save Product</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Project Add/Edit Modal -->
+  <dialog id="project-dialog" class="cms-dialog" closedby="none" aria-labelledby="project-dialog-title">
+    <form id="project-form" class="cms-dialog__form" novalidate>
+      <div class="cms-dialog__head">
+        <h1 id="project-dialog-title">Add Project</h1>
+        <button type="button" class="cms-close-btn" data-close-dialog="project-dialog" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="cms-dialog__body">
+        <div class="cms-field">
+          <label for="proj-title">Project Title <span aria-hidden="true">*</span></label>
+          <input type="text" id="proj-title" name="title" required minlength="3" autofocus>
+        </div>
+
+        <div class="cms-grid-2">
+          <div class="cms-field">
+            <label for="proj-slug">URL Slug <span aria-hidden="true">*</span></label>
+            <input type="text" id="proj-slug" name="slug" required pattern="[a-z0-9\-]+" autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="cms-field">
+            <label for="proj-tag">Badge Tag <span aria-hidden="true">*</span></label>
+            <input type="text" id="proj-tag" name="tag" required placeholder="e.g. CBD New Capital, Aviation & MEP">
+          </div>
+        </div>
+
+        <div class="cms-grid-2">
+          <div class="cms-field">
+            <label for="proj-location">Location <span aria-hidden="true">*</span></label>
+            <input type="text" id="proj-location" name="location" required>
+          </div>
+          <div class="cms-field">
+            <label for="proj-division">Division / Brand <span aria-hidden="true">*</span></label>
+            <input type="text" id="proj-division" name="division" required placeholder="e.g. TABBCO – TBO Brand">
+          </div>
+        </div>
+
+        <div class="cms-field">
+          <label for="proj-scope">Scope of Work <span aria-hidden="true">*</span></label>
+          <textarea id="proj-scope" name="scope" rows="3" required></textarea>
+        </div>
+
+        <div class="cms-checkbox-row">
+          <input type="checkbox" id="proj-featured" name="featured">
+          <label for="proj-featured">Feature on Homepage ("Proven Delivery on Egypt’s Mega Projects")</label>
+        </div>
+
+        <div class="cms-field">
+          <label for="proj-img-path">Hero Photo Path or Upload</label>
+          <div class="cms-upload-row">
+            <img id="proj-img-preview" class="cms-thumb-lg" src="../assets/images/division-contracting.jpg" alt="Project hero preview">
+            <div class="cms-upload-controls">
+              <input type="text" id="proj-img-path" name="img" placeholder="Filename (e.g. 13.webp) or assets/images/projects/..." autocorrect="off" autocapitalize="none" spellcheck="false" required>
+              <label class="cms-btn cms-btn--ghost cms-file-btn" for="proj-img-file">Upload Hero Photo...</label>
+              <input type="file" id="proj-img-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+            </div>
+          </div>
+        </div>
+
+        <div class="cms-specs-block">
+          <div class="cms-specs-head">
+            <h2>Project Gallery Photos</h2>
+            <div>
+              <label class="cms-btn cms-btn--ghost cms-btn--sm cms-file-btn" for="proj-gallery-file">+ Add Gallery Photo(s)</label>
+              <input type="file" id="proj-gallery-file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
+            </div>
+          </div>
+          <div id="proj-gallery-list" class="cms-gallery-grid"></div>
+        </div>
+      </div>
+
+      <div class="cms-dialog__foot">
+        <button type="button" class="cms-btn cms-btn--ghost" data-close-dialog="project-dialog">Cancel</button>
+        <button type="submit" class="cms-btn cms-btn--primary">Save Project</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm Delete Modal -->
+  <dialog id="confirm-dialog" class="cms-dialog cms-dialog--sm" closedby="any" aria-labelledby="confirm-dialog-title">
+    <form method="dialog" class="cms-dialog__form">
+      <div class="cms-dialog__head">
+        <h1 id="confirm-dialog-title">Confirm Deletion</h1>
+      </div>
+      <div class="cms-dialog__body">
+        <p id="confirm-dialog-message">Are you sure you want to delete this item?</p>
+      </div>
+      <div class="cms-dialog__foot">
+        <button type="submit" value="cancel" class="cms-btn cms-btn--ghost" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="cms-btn cms-btn--danger">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- GitHub Publishing Settings Modal -->
+  <dialog id="github-dialog" class="cms-dialog cms-dialog--sm" closedby="any" aria-labelledby="github-dialog-title">
+    <form id="github-form" class="cms-dialog__form" novalidate>
+      <div class="cms-dialog__head">
+        <h1 id="github-dialog-title">GitHub Direct Publish Settings</h1>
+        <button type="button" class="cms-close-btn" data-close-dialog="github-dialog" aria-label="Close modal">✕</button>
+      </div>
+      <div class="cms-dialog__body">
+        <p class="cms-muted">Connect directly to your GitHub repository so clicking <strong>Publish Changes</strong> commits updated products, projects, and uploaded images straight to GitHub Pages.</p>
+
+        <div class="cms-grid-2">
+          <div class="cms-field">
+            <label for="gh-owner">GitHub Owner <span aria-hidden="true">*</span></label>
+            <input type="text" id="gh-owner" name="owner" required value="mr-desi9n" autocorrect="off" autocapitalize="none" spellcheck="false" autocomplete="username">
+          </div>
+          <div class="cms-field">
+            <label for="gh-repo">Repository Name <span aria-hidden="true">*</span></label>
+            <input type="text" id="gh-repo" name="repo" required value="tbbco-eg" autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="cms-field">
+          <label for="gh-branch">Branch <span aria-hidden="true">*</span></label>
+          <input type="text" id="gh-branch" name="branch" required value="main" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+
+        <div class="cms-field">
+          <label for="gh-token">GitHub Personal Access Token (Fine-grained Contents Read/Write)</label>
+          <div class="cms-token-row">
+            <input type="password" id="gh-token" name="token" placeholder="github_pat_... or ghp_..." autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false">
+            <button type="button" id="btn-toggle-token" class="cms-btn cms-btn--ghost cms-btn--sm" aria-pressed="false">Show</button>
+          </div>
+          <span class="cms-hint">Stored only in this browser’s <code>localStorage</code>. Never committed to code.</span>
+        </div>
+      </div>
+      <div class="cms-dialog__foot">
+        <button type="button" class="cms-btn cms-btn--ghost" data-close-dialog="github-dialog">Close</button>
+        <button type="submit" class="cms-btn cms-btn--primary">Save GitHub Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="cms-toast" class="cms-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>

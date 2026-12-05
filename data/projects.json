@@ -1,0 +1,113 @@
+{
+  "updatedAt": "2026-12-05T16:36:12.224Z",
+  "projects": [
+    {
+      "id": "proj-1",
+      "slug": "ministries-avenue-new-capital",
+      "title": "Ministries Avenue Project – New Capital, Egypt",
+      "tag": "New Capital",
+      "location": "New Administrative Capital, Egypt",
+      "division": "STRACAU & TABBCO – TBO Brand",
+      "scope": "Supply of valves and stainless steel products.",
+      "img": "17.webp",
+      "featured": true,
+      "gallery": []
+    },
+    {
+      "id": "proj-2",
+      "slug": "new-capital-airport-egypt",
+      "title": "New Capital Airport – Egypt",
+      "tag": "Aviation & MEP",
+      "location": "New Administrative Capital, Egypt",
+      "division": "TABBCO MEP Contracting",
+      "scope": "Supply, installation, testing, and commissioning of irrigation pump room equipment including filtration, fertilization system, and controls.",
+      "img": "726652_0.webp",
+      "featured": true,
+      "gallery": []
+    },
+    {
+      "id": "proj-3",
+      "slug": "cbd-cuc-e-09-building-new-capital",
+      "title": "Central Business District (CBD) Project CUC-E-09 Building – New Capital, Egypt",
+      "tag": "CBD New Capital",
+      "location": "Central Business District, New Capital",
+      "division": "TABBCO – TBO Brand",
+      "scope": "Supply of stainless steel commercial drains for laundries (Modular Slot drains, trench drains, floor drains, and Wall Clean-Outs) manufactured by Tabbco – TBO Brand.",
+      "img": "3.webp",
+      "featured": true,
+      "gallery": []
+    },
+    {
+      "id": "proj-4",
+      "slug": "dorrat-elkaraz-compound-new-cairo",
+      "title": "Dorrat Elkaraz Compound – New Cairo, Egypt",
+      "tag": "New Cairo",
+      "location": "New Cairo, Egypt",
+      "division": "TABBCO MEP Contracting & STRACAU",
+      "scope": "Supply and installation for irrigation pump room equipment including filtration and fertilization system, valves, and accessories, plus supply of valves for water features and fountains.",
+      "img": "Screenshot2025-12-13154533.webp",
+      "featured": false,
+      "gallery": []
+    },
+    {
+      "id": "proj-5",
+      "slug": "cbd-offices-towers-c11-c12",
+      "title": "Central Business District (CBD) Project Offices Towers C11 & C12 – New Capital, Egypt",
+      "tag": "CBD New Capital",
+      "location": "Central Business District, New Capital",
+      "division": "TABBCO – TBO Brand",
+      "scope": "Supply of stainless steel trench drains and toilets wall clean-outs manufactured by Tabbco – TBO Brand.",
+      "img": "12.webp",
+      "featured": false,
+      "gallery": []
+    },
+    {
+      "id": "proj-6",
+      "slug": "sports-city-project-new-capital",
+      "title": "Sports City Project – New Capital, Egypt",
+      "tag": "New Capital",
+      "location": "New Administrative Capital, Egypt",
+      "division": "STRACAU Valves France",
+      "scope": "Supply of valves for irrigation system.",
+      "img": "6.webp",
+      "featured": false,
+      "gallery": []
+    },
+    {
+      "id": "proj-7",
+      "slug": "cbd-residential-towers-d1-d2-d3",
+      "title": "Central Business District (CBD) Project Residential Towers D1, D2 & D3 – New Capital, Egypt",
+      "tag": "CBD New Capital",
+      "location": "Central Business District, New Capital",
+      "division": "TABBCO – TBO Brand",
+      "scope": "Supply of stainless steel trench drains, stainless steel service boxes for Hose Bib, and toilets wall clean-outs manufactured by Tabbco – TBO Brand.",
+      "img": "14.webp",
+      "featured": false,
+      "gallery": []
+    },
+    {
+      "id": "proj-8",
+      "slug": "cbd-iconic-tower-landscape-package-18",
+      "title": "Central Business District (CBD) Project Iconic Tower & Landscape Package 18 – New Capital, Egypt",
+      "tag": "Iconic Tower",
+      "location": "Central Business District, New Capital",
+      "division": "TABBCO – TBO Brand",
+      "scope": "Supply of wall clean-outs for Iconic Tower toilets, and stainless steel Modular Slot drains with UPVC and HDPE channels for landscape water features manufactured by Tabbco – TBO Brand.",
+      "img": "13.webp",
+      "featured": false,
+      "gallery": []
+    },
+    {
+      "id": "proj-9",
+      "slug": "cbd-towers-c07-c08",
+      "title": "Central Business District (CBD) Project Towers C07 & C08 – New Capital, Egypt",
+      "tag": "CBD New Capital",
+      "location": "Central Business District, New Capital",
+      "division": "TABBCO – TBO Brand",
+      "scope": "Supply of stainless steel service boxes for Hose Bib and toilets wall clean-outs manufactured by Tabbco – TBO Brand.",
+      "img": "9.webp",
+      "featured": false,
+      "gallery": []
+    }
+  ]
+}
